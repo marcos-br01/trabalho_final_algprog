@@ -24,13 +24,13 @@ struct Problema {
     char letra_problema;
 
     //número de tentativas que a equipe realizou
-    int tentativas;
+    int tentativas = 0;
 
-    //se o problema foi resolvido ou não, pode ser definido que ser foi resolvido será = 1, se não foi, será igual a 0.
-    int resolvido;
+    //se o problema foi resolvido ou não.
+    bool resolvido = false;
 
-    //armazenar o tempo, em minutos, de quanto tempo a equipe consegui concluir esse problema
-    int tempo_aceito;
+    //armazenar o tempo, em minutos, de quanto tempo a equipe levou para fazer essa submissao
+    int tempo_total_submissao = 0;
 };
 
 // Estrutura que armazena os dados de cada equipe.
@@ -130,7 +130,7 @@ bool validar_nome_integrantes(char nome[]){
             espaco++;
         } 
        
-        //condição para verificar se o nome digitado não tem letra, nem espaços, nem apóstofos, nem hifens
+        //condição para verificar se o nome digitado não tem letra, nem espaços, nem apóstrofos, nem hifens
         if(!isalpha(nome[i]) && nome[i] != ' ' && nome[i] != '-' && nome[i] && '\'' ){
             return false;
         }
@@ -195,6 +195,16 @@ int perguntar_voltar(){
         return 1;
     }
     return 0;
+}
+
+//Função responsável por retornar a posição de uma equipe, procurando pelo nome da equipe.
+int encontra_posicao_equipe(Equipe equipes[], char nome_equipe[], int quantidade_de_equipes) {
+    //Percorre toda a lista de equipes, até encontrar uma equipe com nome igual ao nome procurado.
+    for (int posicao_atual = 0; posicao_atual<quantidade_de_equipes; posicao_atual++)
+        if (strcmp(equipes[posicao_atual].nome, nome_equipe) == 0)
+            return posicao_atual; //Assim que encontra a posição que tem a equipe com mesmo nome procurado, retorna essa posição.
+
+    return -1; //Se não encontrar a posição retorna -1, informando que a equipe não está cadastrada.
 }
 
 //Marcos, quando uma função tem um vetor como parametro, automaticamente é enviado o ponteiro da variável de entrada.
@@ -316,7 +326,7 @@ void buscar_instituicao(Equipe equipes[], int quantidade){
 //PARTE DE SUBMISSÃO
 
 //registrar submissões(soluções)feitas pela equipe
-void registrar_submissao(Equipe equipes[], int &quantidade) {
+void registrar_submissao(Equipe equipes[], int quantidade) {
     //Prepara o console para execução da função
     //Limpa a tela antes de exibir o menu
     system("cls");
@@ -326,8 +336,14 @@ void registrar_submissao(Equipe equipes[], int &quantidade) {
     //Entradas do usuário para fazer o registro de uma submissão de uma equipe
     char nome_equipe[TAM_MAX_NOME_ORG];
     char letra_problema_resolvido;
-    int tempo_resolucao;
+    int tempo_submissao;
     char avaliacao_judge[TAM_MAX_AVALIACAO_JUDGE];
+
+    //Inteiro usado tanto para verificar existência da equipe buscada, quanto para informar a posição da equipe em questão.
+    int posicao_equipe_selecionada;
+
+    //Quando o usuário escrever um nome de equipe inexistente, ele terá a opção de voltar ao menu inicial, evitando submissão errada.
+    char continua;
 
     //Booleano usado para validar entradas com limite
     bool valida = false;
@@ -337,10 +353,32 @@ void registrar_submissao(Equipe equipes[], int &quantidade) {
     printf("           REGISTRAR SUBMISSAO          \n");
     printf("========================================\n");
 
-    //Pede o nome da equipe
-    printf("\nDigite o nome da equipe: ");
-    fgets(nome_equipe, TAM_MAX_NOME_ORG, stdin);
-    apaga_enter(nome_equipe);
+    while (!valida) {
+        //Pede o nome da equipe
+        printf("\nDigite o nome da equipe: ");
+        fgets(nome_equipe, TAM_MAX_NOME_ORG, stdin);
+        apaga_enter(nome_equipe);
+        limpa_buffer;
+
+        //Faz a busca pela equipe a ser registrada e verifica se existe uma equipe com esse nome.
+        posicao_equipe_selecionada = encontra_posicao_equipe(equipes, nome_equipe, quantidade);
+        if (posicao_equipe_selecionada != -1)
+            valida = true;
+        else {
+            printf("Equipe nao existe. Gostaria de voltar ao menu? (S/N)");
+            scanf("%c", &continua);
+            continua = toupper(continua);
+            limpa_buffer();
+
+            if (continua == 'S')
+                return;
+            else
+                printf("Por favor informe um nome valido. \n");
+        }
+    }
+
+    //Reseta valor de valida para fazer verificação do próximo parâmetro
+    valida = false;
 
     //Roda até receber um caractere entre A e N
     while (!valida) {
@@ -360,11 +398,12 @@ void registrar_submissao(Equipe equipes[], int &quantidade) {
         }
     }
 
+    //Reseta valor de valida para fazer verificação do próximo parâmetro
     valida = false;
 
     //Informa os minutos levados para resolver o problema
     printf("\nDigite o tempo,em minutos, levado pela equipe para resolver o problema: ");
-    scanf("%d", &tempo_resolucao);
+    scanf("%d", &tempo_submissao);
 
     //Limpa o \n, que atrapalha o funcionamento do próximo fgets
     limpa_buffer();
@@ -382,6 +421,15 @@ void registrar_submissao(Equipe equipes[], int &quantidade) {
             valida = true;
         else
             printf("Avaliacao invalida, por favor digite uma avaliacao valida (AC, PE, MLE, TLE ou WA.\n");
+    }
+
+    //Verifica se o problema já foi resolvido, para só então incrementar o tempo levado com a submissão sendo registrada, incrementar o número de tentativas
+    //e verificar se o problema está como resolvido, para mudar a propriedade do problema para true. (Informando que foi resolvido.)
+    if (equipes[posicao_equipe_selecionada].problemas[letra_problema_resolvido-65].resolvido == false) {
+        equipes[posicao_equipe_selecionada].problemas[letra_problema_resolvido-65].tempo_total_submissao += tempo_submissao;
+        equipes[posicao_equipe_selecionada].problemas[letra_problema_resolvido-65].tentativas++;
+        if (strcmp(avaliacao_judge, "AC") == 0 || strcmp(avaliacao_judge, "PE") == 0)
+            equipes[posicao_equipe_selecionada].problemas[letra_problema_resolvido-65].resolvido = true;
     }
 }
 //----------------------------------------------------
