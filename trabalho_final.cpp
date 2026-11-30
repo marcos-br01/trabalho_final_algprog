@@ -15,6 +15,9 @@
 //Tamanho máximo de nomes próprios
 #define TAM_MAX_NOME_PRO 101
 
+//Tamanho máximo da avaliação do Judge
+#define TAM_MAX_AVALIACAO_JUDGE 4
+
 // Estrutura que armazena o desempenho de cada problema.
 struct Problema {
     //Letra que identifica o problema a ser submetido
@@ -49,6 +52,19 @@ struct Equipe {
     Problema problemas[MAX_PROBLEMAS];
 };
 
+//Troca o \n no final de uma string atribuida através de fgets para \0, evitando problemas futuros.
+void apaga_enter(char string[]) {
+    string[strlen(string)-1] = '\0';
+}
+
+//Faz uma string ficar com letra maiuscula em todos seus caracteres
+void string_to_upper(char string[]) {
+    int tamanho = strlen(string);
+
+    for (int i = 0; i<tamanho; i++)
+        string[i] = toupper(string[i]);
+}
+
 //Observação: todas as funções necessitam da struct equipe para pegar os dados necessários, 
 //do vetor equipes[] para guardar ou buscar as equipes e quantidades para contar quantas equipes existem
 
@@ -59,9 +75,8 @@ void nomeia_problema(Equipe &equipe_atual) {
     int ascii = 65;
 
     //Percorro os 14 problemas da equipe.
-    for(int i = 0; i < MAX_PROBLEMAS; i++) {
-        equipe_atual.problemas[i].letra_problema = ascii + i; //Atribuo 65 (A) a primeira letra (65 +0). Depois 66 (B) (65+1) e assim em diante, até chegar em N.
-    }
+    for(int i = 0; i < MAX_PROBLEMAS; i++)
+        equipe_atual.problemas[i].letra_problema = ascii + i; //Atribuo 65 (A) a primeira letra (65+0). Depois 66 (B) (65+1) e assim em diante, até chegar em N.
 }
 
 // LIMPEZA DO BUFFER DO CONSOLE
@@ -182,6 +197,9 @@ int perguntar_voltar(){
     return 0;
 }
 
+//Marcos, quando uma função tem um vetor como parametro, automaticamente é enviado o ponteiro da variável de entrada.
+//Por exemplo, nesse caso as modificações em equipes se referem também ao vetor equipes usado como entrada na chamada
+//de cadastrar_equipe lá no menu.
 //função determinada para cadastrar as equipes
 int cadastrar_equipe(Equipe equipes[], int quantidade){
 
@@ -298,9 +316,58 @@ void buscar_instituicao(Equipe equipes[], int quantidade){
 //PARTE DE SUBMISSÃO
 
 //registrar submissões(soluções)feitas pela equipe
-void registrar_submissao(Equipe equipes[], int quantidade){
-        printf("Teste");
+void registrar_submissao(Equipe equipes[], int &quantidade) {
+    //Prepara o console para execução da função
+    //Limpa a tela antes de exibir o menu
+    system("cls");
+    //Limpa o buffer antes de pedir qualquer input
+    limpa_buffer();
 
+    //Entradas do usuário para fazer o registro de uma submissão de uma equipe
+    char nome_equipe[TAM_MAX_NOME_ORG];
+    char letra_problema_resolvido;
+    int tempo_resolucao;
+    char avaliacao_judge[TAM_MAX_AVALIACAO_JUDGE];
+
+    //Booleano usado para garantir que recebeu uma entrada válida na avaliação do judge
+    bool avaliacao_valida = false;
+
+    //Título do menu
+    printf("\n========================================\n");
+    printf("           REGISTRAR SUBMISSAO          \n");
+    printf("========================================\n");
+
+    //Pede o nome da equipe
+    printf("\nDigite o nome da equipe: ");
+    fgets(nome_equipe, TAM_MAX_NOME_ORG, stdin);
+    apaga_enter(nome_equipe);
+
+    //Pede a letra do problema
+    printf("\nDigite a letra do problema: ");
+    scanf("%c", &letra_problema_resolvido);
+
+    //Garantir que o usuário vai conseguir registrar a submissão do problema correto
+    letra_problema_resolvido = toupper(letra_problema_resolvido);
+
+    //Informa os minutos levados para resolver o problema
+    printf("\nDigite o tempo,em minutos, levado pela equipe para resolver o problema: ");
+    scanf("%d", &tempo_resolucao);
+
+    //Limpa o \n, que atrapalha o funcionamento do próximo fgets
+    limpa_buffer();
+
+    //Roda até que receba uma avaliação válida
+    while (!avaliacao_valida) {
+        //Pede a avaliação do judge
+        printf("\nDigite a avaliacao do judge: ");
+        fgets(avaliacao_judge, TAM_MAX_AVALIACAO_JUDGE, stdin);
+        apaga_enter(avaliacao_judge);
+        string_to_upper(avaliacao_judge);
+
+        //Verifica se a avaliacao informada é válida
+        if (strcmp(avaliacao_judge, "AC") == 0)
+            avaliacao_valida = true;
+    }
 }
 //----------------------------------------------------
 
