@@ -329,8 +329,8 @@ void registrar_submissao(Equipe equipes[], int &quantidade) {
     int tempo_resolucao;
     char avaliacao_judge[TAM_MAX_AVALIACAO_JUDGE];
 
-    //Booleano usado para garantir que recebeu uma entrada válida na avaliação do judge
-    bool avaliacao_valida = false;
+    //Booleano usado para validar entradas com limite
+    bool valida = false;
 
     //Título do menu
     printf("\n========================================\n");
@@ -342,12 +342,25 @@ void registrar_submissao(Equipe equipes[], int &quantidade) {
     fgets(nome_equipe, TAM_MAX_NOME_ORG, stdin);
     apaga_enter(nome_equipe);
 
-    //Pede a letra do problema
-    printf("\nDigite a letra do problema: ");
-    scanf("%c", &letra_problema_resolvido);
+    //Roda até receber um caractere entre A e N
+    while (!valida) {
+        //Pede a letra do problema
+        printf("\nDigite a letra do problema: ");
+        scanf("%c", &letra_problema_resolvido);
 
-    //Garantir que o usuário vai conseguir registrar a submissão do problema correto
-    letra_problema_resolvido = toupper(letra_problema_resolvido);
+        //Garantir que o usuário vai conseguir registrar a submissão do problema correto
+        letra_problema_resolvido = toupper(letra_problema_resolvido);
+
+        //Faz a verificação através do código ASCII
+        if (letra_problema_resolvido>=65 && letra_problema_resolvido<=78)
+            valida = true;
+        else {
+            printf("Problema invalido, por favor digite um caractere entre A e N.\n");
+            limpa_buffer();
+        }
+    }
+
+    valida = false;
 
     //Informa os minutos levados para resolver o problema
     printf("\nDigite o tempo,em minutos, levado pela equipe para resolver o problema: ");
@@ -357,7 +370,7 @@ void registrar_submissao(Equipe equipes[], int &quantidade) {
     limpa_buffer();
 
     //Roda até que receba uma avaliação válida
-    while (!avaliacao_valida) {
+    while (!valida) {
         //Pede a avaliação do judge
         printf("\nDigite a avaliacao do judge: ");
         fgets(avaliacao_judge, TAM_MAX_AVALIACAO_JUDGE, stdin);
@@ -365,8 +378,10 @@ void registrar_submissao(Equipe equipes[], int &quantidade) {
         string_to_upper(avaliacao_judge);
 
         //Verifica se a avaliacao informada é válida
-        if (strcmp(avaliacao_judge, "AC") == 0)
-            avaliacao_valida = true;
+        if (strcmp(avaliacao_judge, "AC") == 0 || strcmp(avaliacao_judge, "PE") == 0 || strcmp(avaliacao_judge, "MLE") == 0 || strcmp(avaliacao_judge, "TLE") == 0 || strcmp(avaliacao_judge, "WA") == 0)
+            valida = true;
+        else
+            printf("Avaliacao invalida, por favor digite uma avaliacao valida (AC, PE, MLE, TLE ou WA.\n");
     }
 }
 //----------------------------------------------------
@@ -374,7 +389,7 @@ void registrar_submissao(Equipe equipes[], int &quantidade) {
 //PARTE EXIBIÇÃO DO PLACAR
 
 //exibição do placar de quantas tentativas e quanto tempo foi resolvido o problema
-void exibir_placar(Equipe equipes[], int quantidade){
+void exibir_placar(Equipe equipes[], int quantidade) {
         printf("Teste");
 
 }
