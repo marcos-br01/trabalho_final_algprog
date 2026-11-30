@@ -17,6 +17,9 @@
 
 // Estrutura que armazena o desempenho de cada problema.
 struct problema {
+    //Letra que identifica o problema a ser submetido
+    char letra_problema;
+
     //número de tentativas que a equipe realizou
     int tentativas;
 
@@ -49,6 +52,17 @@ struct equipe {
 //Observação: todas as funções necessitam da struct equipe para pegar os dados necessários, 
 //do vetor equipes[] para guardar ou buscar as equipes e quantidades para contar quantas equipes existem
 
+//nomeia_problema vai atribuir de A até N aos 14 problemas que uma equipe precisa resolver, dessa forma garantindo que todos
+//problemas tenham uma chave identificadora char preenchida. Ela só será chamada no ato de cadastrar uma equipe.
+void nomeia_problema(equipe &equipe_atual) {
+    //O Código ASCII de A é 65, de B 66. Então essa variável vai ser usada como reguladora.
+    int ascii = 65;
+
+    //Percorro os 14 problemas da equipe.
+    for(int i = 0; i < MAX_PROBLEMAS; i++) {
+        equipe_atual.problemas[i].letra_problema = ascii + i; //Atribuo 65 (A) a primeira letra (65 +0). Depois 66 (B) (65+1) e assim em diante, até chegar em N.
+    }
+}
 
 // LIMPEZA DO BUFFER DO CONSOLE
 //Função para limpar o buffer do console
@@ -194,6 +208,9 @@ int cadastrar_equipe(equipe equipes[], int quantidade){
             // variável 'integrante' serve para que possa guardar cada integrante do grupo no vetor
             fgets(equipes[quantidade].integrantes[integrante], TAM_MAX_NOME_PRO, stdin);
         }
+
+        //O último passo no cadastro de uma equipe é a atribuição das letras de identificação dos problemas.
+        nomeia_problema(equipes[quantidade]);
 
         //somador que indica que existe mais uma equipe
         quantidade++;
