@@ -3,6 +3,7 @@
 #include <string.h>
 #include <ctype.h>
 
+
 //definição fixa do máximo de equipes
 #define MAX_EQUIPES 5
 
@@ -70,7 +71,7 @@ void string_to_upper(char string[]) {
 
 //nomeia_problema vai atribuir de A até N aos 14 problemas que uma equipe precisa resolver, dessa forma garantindo que todos
 //problemas tenham uma chave identificadora char preenchida. Ela só será chamada no ato de cadastrar uma equipe.
-void nomeia_problema(Equipe &equipe_atual) {
+void nomeia_problema(Equipe &equipe_atual) {  
     //O Código ASCII de A é 65, de B 66. Então essa variável vai ser usada como reguladora.
     int ascii = 65;
 
@@ -88,17 +89,6 @@ void limpa_buffer() {
 
 // CADASTRO DE EQUIPES
 
-//função para contar quantas equipes já foram cadastradas
-int contar_equipes(Equipe equipes[]){
-    int total = 0;
-
-    //loop que só irá contar a equipe se a quantidade máxima de equipes for menor do que a definida
-    // e se o nome for diferente de vazio
-    while(total < MAX_EQUIPES && equipes[total].nome[0] != '\0'){
-        total++;
-    }
-    return total;
-}
 
 //função criada para verificar se os integrantes estão com nomes no padrão pedido
 bool validar_nome_integrantes(char nome[]){
@@ -211,7 +201,14 @@ int encontra_posicao_equipe(Equipe equipes[], char nome_equipe[], int quantidade
 //Por exemplo, nesse caso as modificações em equipes se referem também ao vetor equipes usado como entrada na chamada
 //de cadastrar_equipe lá no menu.
 //função determinada para cadastrar as equipes
-int cadastrar_equipe(Equipe equipes[], int quantidade){
+int cadastrar_equipe(Equipe equipes[], int &quantidade){
+
+    //Título do menu
+    printf("\n========================================\n");
+    printf("            CADASTRAR EQUIPE               \n");
+    printf("========================================\n");
+
+    // limpa_buffer();
 
     //variável que diz que o loop continuará, somente irá parar para ir para a função perguntar_voltar se retornar 1
     int voltar_menu  = 0;
@@ -221,6 +218,7 @@ int cadastrar_equipe(Equipe equipes[], int quantidade){
     //diz que enquanto o usuário não der S ou s, o código continua, se apertar essa opção, ele voltará ao menu com as opções
     while(voltar_menu == 0){
         printf("DEBUG: quantidade ao entrar = %d\n", quantidade);
+
         //Limpa o buffer do console
         limpa_buffer();
 
@@ -235,6 +233,7 @@ int cadastrar_equipe(Equipe equipes[], int quantidade){
         //o vetor equipes guarda as informações dela, quantidades serve para escolher uma posição no vetor e o nome serve para o user
         //escrever o nome da equipe
         fgets(equipes[quantidade].nome, TAM_MAX_NOME_ORG, stdin );
+        apaga_enter(equipes[quantidade].nome);
         printf("\n");
 
         //função para validar corretamente se o nome da equipe está declarado dentro dos termos previstos
@@ -259,6 +258,7 @@ int cadastrar_equipe(Equipe equipes[], int quantidade){
         //o vetor equipes guarda as informações dela, quantidades serve para escolher uma posição no vetor e a instituição serve para o user
         //escolher qual instituição
         fgets(equipes[quantidade].instituicao, TAM_MAX_NOME_ORG, stdin );
+        apaga_enter(equipes[quantidade].instituicao);
         printf("\n");
 
         
@@ -273,6 +273,7 @@ int cadastrar_equipe(Equipe equipes[], int quantidade){
                     //o vetor equipes guarda as informações dela, quantidades serve para escolher uma posição no vetor e a
                     // variável 'integrante' serve para que possa guardar cada integrante do grupo no vetor
                     fgets(equipes[quantidade].integrantes[integrante], TAM_MAX_NOME_PRO, stdin);
+                    apaga_enter(equipes[quantidade].integrantes[integrante]);
                     printf("\n");
 
                     //puxar a função de validação do nome
@@ -280,19 +281,26 @@ int cadastrar_equipe(Equipe equipes[], int quantidade){
                     
                     //condição de aviso se o valido ainda for false.
                     if(valido == false){
-                        printf("Nome inválido. Utilize somente letras, hífen, apóstofo e espaços. Deve conter, no mínimo, de 5 a 100 caracteres, com nome e sobrenome.\n");
+                        printf("Nome invalido. Utilize somente letras, hifen, apostofo e espaços. Deve conter, no minimo, de 5 a 100 caracteres, com nome e sobrenome.\n");
                     }
                 }
             }
         
 
+        //verifica a posição de acordo com a quantidade
+        if (posicao == quantidade){
+            //serve para gravar na posição livre, equipe nova
+            //O último passo no cadastro de uma equipe é a atribuição das letras de identificação dos problemas.
+            nomeia_problema(equipes[quantidade]);
 
-        //O último passo no cadastro de uma equipe é a atribuição das letras de identificação dos problemas.
-        nomeia_problema(equipes[quantidade]);
-
-        //somador que indica que existe mais uma equipe
-        quantidade++;
-        printf("Dados Cadastrados com sucesso\n");
+            //somador que indica que existe mais uma equipe
+            quantidade++;
+            printf("Dados Cadastrados com sucesso\n");
+        }
+        else {
+            //grava numa posição já existente
+            printf("Dados Atualizados com sucesso\n");
+        }
         voltar_menu = perguntar_voltar();
         
     }
@@ -357,8 +365,8 @@ void registrar_submissao(Equipe equipes[], int quantidade) {
         //Pede o nome da equipe
         printf("\nDigite o nome da equipe: ");
         fgets(nome_equipe, TAM_MAX_NOME_ORG, stdin);
-        apaga_enter(nome_equipe);
-        limpa_buffer;
+        apaga_enter(nome_equipe); //utilizar nas entradas de string
+        limpa_buffer();
 
         //Faz a busca pela equipe a ser registrada e verifica se existe uma equipe com esse nome.
         posicao_equipe_selecionada = encontra_posicao_equipe(equipes, nome_equipe, quantidade);
@@ -444,13 +452,11 @@ void exibir_placar(Equipe equipes[], int quantidade) {
 //------------------------------------------------
 
 // Exibe o menu para o usuário e coleta a entrada do mesmo, iniciando a função desejada.
-int menu(Equipe equipes[], int quantidade_equipes) {
+int menu(Equipe equipes[], int &quantidade_equipes) {
     
     int opcao;
 
-    //a variável apresentada irá ser igual a função de contar_equipes que serve para contar 
-    // a quantidade de equipes no vetor equipes
-    quantidade_equipes = contar_equipes(equipes);
+    
 
     //Limpa a tela antes de imprimir o menu
     system("cls");
@@ -474,7 +480,7 @@ int menu(Equipe equipes[], int quantidade_equipes) {
             //opção de cadastrar equipes
             case 1:
             //cada cadastro vai ser contado no quantidade_equipes
-                quantidade_equipes += cadastrar_equipe(equipes, quantidade_equipes);
+                cadastrar_equipe(equipes, quantidade_equipes);
                 break;
 
                 //opção de buscar instituição
