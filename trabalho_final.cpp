@@ -84,8 +84,8 @@ void nomeia_problema(Equipe &equipe_atual) {
 // LIMPEZA DO BUFFER DO CONSOLE
 //Função para limpar o buffer do console
 void limpa_buffer() {
-    int come_lixo;
-    while ((come_lixo = getchar()) != '\n' && come_lixo != EOF);
+    int coleta_lixo;
+    while ((coleta_lixo = getchar()) != '\n' && coleta_lixo != EOF);
 }
 
 // CADASTRO DE EQUIPES
