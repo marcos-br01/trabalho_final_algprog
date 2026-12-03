@@ -544,7 +544,7 @@ int main() {
     int quantidade_equipes = 0;
 
     //Não precisar ficar adicionando equipes sempre que for testar o código.
-    inicializa_equipe(equipes, 0, quantidade_equipes, "Overstacked", "UNIRIO", "Felipe Maia", "Marcos Brasil", "Santiago Ribeiro");
+    inicializa_equipe(equipes, 0, quantidade_equipes, "Overstacked", "UNIRIO", "Felipe Maia", "Marcos Brasil", "Santiago Nunes");
 
     //Declara variável continua e atribui 1 pra garantir que o menu será impresso, futuramente ela armazenará
     //a opção do usuário no menu.
