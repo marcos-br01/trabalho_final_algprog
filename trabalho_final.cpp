@@ -17,7 +17,7 @@
 #define TAM_MAX_NOME_PRO 101
 
 //Tamanho máximo da avaliação do Judge
-#define TAM_MAX_AVALIACAO_JUDGE 4
+#define TAM_MAX_AVALIACAO_JUDGE 5
 
 // Estrutura que armazena o desempenho de cada problema.
 struct Problema {
@@ -71,27 +71,28 @@ void string_to_upper(char string[]) {
 
 //nomeia_problema vai atribuir de A até N aos 14 problemas que uma equipe precisa resolver, dessa forma garantindo que todos
 //problemas tenham uma chave identificadora char preenchida. Ela só será chamada no ato de cadastrar uma equipe.
-void nomeia_problema(Equipe &equipe_atual) {  
-    //O Código ASCII de A é 65, de B 66. Então essa variável vai ser usada como reguladora.
-    int ascii = 65;
+void nomeia_problema(Equipe &equipe_atual) {
+    //O Código ASCII de A é 65, de B 66. Com isso consigo preencher todos caracteres de cada problema sem ter que escrever 14 linhas de atribuição de char
+    char ascii = 'A';
 
     //Percorro os 14 problemas da equipe.
-    for(int i = 0; i < MAX_PROBLEMAS; i++)
-        equipe_atual.problemas[i].letra_problema = ascii + i; //Atribuo 65 (A) a primeira letra (65+0). Depois 66 (B) (65+1) e assim em diante, até chegar em N.
+    for(int i = 0; i < MAX_PROBLEMAS; i++) {
+        equipe_atual.problemas[i].letra_problema = ascii + i; //Atribuo 'A' (65) a primeira letra (65+0). Depois 'A'+1 (65+1 = 66 = 'B') e assim em diante, até chegar em N.
+    }
 }
 
 // LIMPEZA DO BUFFER DO CONSOLE
 //Função para limpar o buffer do console
 void limpa_buffer() {
-    int come_lixo;
-    while ((come_lixo = getchar()) != '\n' && come_lixo != EOF);
+    int coleta_lixo;
+    while ((coleta_lixo = getchar()) != '\n' && coleta_lixo != EOF);
 }
 
 // CADASTRO DE EQUIPES
 
 
 //função criada para verificar se os integrantes estão com nomes no padrão pedido
-bool validar_nome_integrantes(char nome[]){
+bool validar_nome_integrantes(char nome[]) {
     //comprimento do nome
     int tamanho_nome = strlen(nome);
 
@@ -134,7 +135,7 @@ bool validar_nome_integrantes(char nome[]){
 }
 
 //função para validar se existe alguma equipe de mesmo nome
-int validar_nome_equipe(Equipe equipes[], int quantidade){
+int validar_nome_equipe(Equipe equipes[], int quantidade) {
     char sim_nao;  
     //ver se existe algum nome de equipe igual
         for(int i = 0; i < quantidade; i++){
@@ -170,7 +171,7 @@ int validar_nome_equipe(Equipe equipes[], int quantidade){
 
 
 //função para perguntar se o usuário quer voltar para o menu
-int perguntar_voltar(){
+int perguntar_voltar() {
     char voltar = 0;
 
     printf("Deseja voltar ao menu? (S ou N): \n");
@@ -201,7 +202,7 @@ int encontra_posicao_equipe(Equipe equipes[], char nome_equipe[], int quantidade
 //Por exemplo, nesse caso as modificações em equipes se referem também ao vetor equipes usado como entrada na chamada
 //de cadastrar_equipe lá no menu.
 //função determinada para cadastrar as equipes
-int cadastrar_equipe(Equipe equipes[], int &quantidade){
+int cadastrar_equipe(Equipe equipes[], int &quantidade) {
 
     //Título do menu
     printf("\n========================================\n");
@@ -318,7 +319,7 @@ int cadastrar_equipe(Equipe equipes[], int &quantidade){
     
 // }
 //função determinada para pesquisar uma instituição
-void buscar_instituicao(Equipe equipes[], int quantidade){
+void buscar_instituicao(Equipe equipes[], int quantidade) {
     //Buscar pelo nome da instituição
     char buscar[TAM_MAX_NOME_ORG];
 
@@ -366,14 +367,13 @@ void registrar_submissao(Equipe equipes[], int quantidade) {
         printf("\nDigite o nome da equipe: ");
         fgets(nome_equipe, TAM_MAX_NOME_ORG, stdin);
         apaga_enter(nome_equipe); //utilizar nas entradas de string
-        limpa_buffer();
 
         //Faz a busca pela equipe a ser registrada e verifica se existe uma equipe com esse nome.
         posicao_equipe_selecionada = encontra_posicao_equipe(equipes, nome_equipe, quantidade);
         if (posicao_equipe_selecionada != -1)
             valida = true;
         else {
-            printf("Equipe nao existe. Gostaria de voltar ao menu? (S/N)");
+            printf("Equipe nao existe. Gostaria de voltar ao menu? (S/N) \n");
             scanf("%c", &continua);
             continua = toupper(continua);
             limpa_buffer();
@@ -398,10 +398,10 @@ void registrar_submissao(Equipe equipes[], int quantidade) {
         letra_problema_resolvido = toupper(letra_problema_resolvido);
 
         //Faz a verificação através do código ASCII
-        if (letra_problema_resolvido>=65 && letra_problema_resolvido<=78)
+        if (letra_problema_resolvido>='A' && letra_problema_resolvido<='N')
             valida = true;
         else {
-            printf("Problema invalido, por favor digite um caractere entre A e N.\n");
+            printf("Problema invalido, por favor digite um caractere entre A e N.)\n");
             limpa_buffer();
         }
     }
@@ -548,13 +548,29 @@ int menu(Equipe equipes[], int &quantidade_equipes) {
     return opcao;
 }
 
+
+//Função usada para poder evitar cadastrar_equipes em longos testes de outras funções do menu.
+void inicializa_equipe(Equipe equipes[], int posicao, int &quantidade, char nome_equipe[], char nome_instituicao[], char integrante0[], char integrante1[], char integrante2[]) {
+    strcpy(equipes[posicao].nome, nome_equipe);
+    strcpy(equipes[posicao].instituicao, nome_instituicao);
+    strcpy(equipes[posicao].integrantes[0], integrante0);
+    strcpy(equipes[posicao].integrantes[1], integrante1);
+    strcpy(equipes[posicao].integrantes[2], integrante2);
+    nomeia_problema(equipes[posicao]);
+    quantidade++;
+}
+
+
 //Declaração da main
-int main(){
+int main() {
     //Declara a variável(struct) equipes, do tipo equipe.
     Equipe equipes[MAX_EQUIPES];
 
     // variável para ser um contador de quantas equipes foram cadastradas até o momento de execução do código
     int quantidade_equipes = 0;
+
+    //Não precisar ficar adicionando equipes sempre que for testar o código.
+    inicializa_equipe(equipes, 0, quantidade_equipes, "Overstacked", "UNIRIO", "Felipe Maia", "Marcos Brasil", "Santiago Nunes");
 
     //Declara variável continua e atribui 1 pra garantir que o menu será impresso, futuramente ela armazenará
     //a opção do usuário no menu.
