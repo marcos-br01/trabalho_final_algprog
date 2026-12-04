@@ -444,10 +444,36 @@ void registrar_submissao(Equipe equipes[], int quantidade) {
 
 //PARTE EXIBIÇÃO DO PLACAR
 
-//exibição do placar de quantas tentativas e quanto tempo foi resolvido o problema
-void exibir_placar(Equipe equipes[], int quantidade) {
-        printf("Teste");
+//calcula quantos problemas foram resolvidos pela equipe. Servirá para o 1 critério de ordenação
+int calcular_resolvidos(Equipe equipe_atual){
+     //Prepara o console para execução da função
+    //Limpa a tela antes de exibir o menu
+    system("cls");
+    //Limpa o buffer antes de pedir qualquer input
+    limpa_buffer();
+    int total = 0;
 
+    for(int i = 0; i < MAX_PROBLEMAS; i++){
+        if(equipe_atual.problemas[i].resolvido == true)
+            total++;
+    }
+    return total;
+}
+
+int calcular_tempo_total(Equipe equipe_atual){
+    int minutos = 0;
+    for(int i = 0; i < MAX_PROBLEMAS; i++){
+        if(equipe_atual.problemas[i].resolvido == true)
+            //soma ao contador os minutos, mais 5(penalidade se a tentativa falhou) que é multiplicado pelo número de tentativas até acertar, descontando a que foi acertada
+            minutos += equipe_atual.problemas[i].tempo_total_submissao + 5 *(equipe_atual.problemas[i].tentativas - 1);
+    }
+    return minutos;
+}
+
+
+//exibição do placar de quantas tentativas e quanto tempo foi resolvido o problema
+void exibir_placar(Equipe equipes[], int &quantidade) {
+        printf("Teste"); 
 }
 //------------------------------------------------
 
