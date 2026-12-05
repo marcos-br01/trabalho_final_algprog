@@ -5,7 +5,7 @@
 
 
 //definição fixa do máximo de equipes
-#define MAX_EQUIPES 5
+#define MAX_EQUIPES 50
 
 //definição fixa do máximo de problemas que podem ser solucionadas
 #define MAX_PROBLEMAS 14
@@ -71,7 +71,7 @@ void string_to_upper(char string[]) {
 
 //nomeia_problema vai atribuir de A até N aos 14 problemas que uma equipe precisa resolver, dessa forma garantindo que todos
 //problemas tenham uma chave identificadora char preenchida. Ela só será chamada no ato de cadastrar uma equipe.
-void nomeia_problema(Equipe &equipe_atual) {
+void nomeia_problema(Equipe &equipe_atual) {  
     //O Código ASCII de A é 65, de B 66. Com isso consigo preencher todos caracteres de cada problema sem ter que escrever 14 linhas de atribuição de char
     char ascii = 'A';
 
@@ -79,6 +79,7 @@ void nomeia_problema(Equipe &equipe_atual) {
     for(int i = 0; i < MAX_PROBLEMAS; i++) {
         equipe_atual.problemas[i].letra_problema = ascii + i; //Atribuo 'A' (65) a primeira letra (65+0). Depois 'A'+1 (65+1 = 66 = 'B') e assim em diante, até chegar em N.
     }
+
 }
 
 // LIMPEZA DO BUFFER DO CONSOLE
@@ -92,7 +93,7 @@ void limpa_buffer() {
 
 
 //função criada para verificar se os integrantes estão com nomes no padrão pedido
-bool validar_nome_integrantes(char nome[]) {
+bool validar_nome_integrantes(char nome[]){
     //comprimento do nome
     int tamanho_nome = strlen(nome);
 
@@ -135,7 +136,7 @@ bool validar_nome_integrantes(char nome[]) {
 }
 
 //função para validar se existe alguma equipe de mesmo nome
-int validar_nome_equipe(Equipe equipes[], int quantidade) {
+int validar_nome_equipe(Equipe equipes[], int quantidade){
     char sim_nao;  
     //ver se existe algum nome de equipe igual
         for(int i = 0; i < quantidade; i++){
@@ -171,7 +172,7 @@ int validar_nome_equipe(Equipe equipes[], int quantidade) {
 
 
 //função para perguntar se o usuário quer voltar para o menu
-int perguntar_voltar() {
+int perguntar_voltar(){
     char voltar = 0;
 
     printf("Deseja voltar ao menu? (S ou N): \n");
@@ -198,13 +199,11 @@ int encontra_posicao_equipe(Equipe equipes[], char nome_equipe[], int quantidade
     return -1; //Se não encontrar a posição retorna -1, informando que a equipe não está cadastrada.
 }
 
-//Marcos, quando uma função tem um vetor como parametro, automaticamente é enviado o ponteiro da variável de entrada.
-//Por exemplo, nesse caso as modificações em equipes se referem também ao vetor equipes usado como entrada na chamada
-//de cadastrar_equipe lá no menu.
-//função determinada para cadastrar as equipes
-int cadastrar_equipe(Equipe equipes[], int &quantidade) {
 
-    //Título do menu
+//função determinada para cadastrar as equipes
+int cadastrar_equipe(Equipe equipes[], int &quantidade){
+
+    
     printf("\n========================================\n");
     printf("            CADASTRAR EQUIPE               \n");
     printf("========================================\n");
@@ -319,7 +318,7 @@ int cadastrar_equipe(Equipe equipes[], int &quantidade) {
     
 // }
 //função determinada para pesquisar uma instituição
-void buscar_instituicao(Equipe equipes[], int quantidade) {
+void buscar_instituicao(Equipe equipes[], int quantidade){
     //Buscar pelo nome da instituição
     char buscar[TAM_MAX_NOME_ORG];
 
@@ -367,6 +366,7 @@ void registrar_submissao(Equipe equipes[], int quantidade) {
         printf("\nDigite o nome da equipe: ");
         fgets(nome_equipe, TAM_MAX_NOME_ORG, stdin);
         apaga_enter(nome_equipe); //utilizar nas entradas de string
+        limpa_buffer();
 
         //Faz a busca pela equipe a ser registrada e verifica se existe uma equipe com esse nome.
         posicao_equipe_selecionada = encontra_posicao_equipe(equipes, nome_equipe, quantidade);
@@ -401,7 +401,7 @@ void registrar_submissao(Equipe equipes[], int quantidade) {
         if (letra_problema_resolvido>='A' && letra_problema_resolvido<='N')
             valida = true;
         else {
-            printf("Problema invalido, por favor digite um caractere entre A e N.)\n");
+            printf("Problema invalido, por favor digite um caractere entre A e N.\n");
             limpa_buffer();
         }
     }
@@ -430,14 +430,15 @@ void registrar_submissao(Equipe equipes[], int quantidade) {
         else
             printf("Avaliacao invalida, por favor digite uma avaliacao valida (AC, PE, MLE, TLE ou WA.\n");
     }
-
+    int letra = letra_problema_resolvido - 'A';
     //Verifica se o problema já foi resolvido, para só então incrementar o tempo levado com a submissão sendo registrada, incrementar o número de tentativas
     //e verificar se o problema está como resolvido, para mudar a propriedade do problema para true. (Informando que foi resolvido.)
-    if (equipes[posicao_equipe_selecionada].problemas[letra_problema_resolvido-65].resolvido == false) {
-        equipes[posicao_equipe_selecionada].problemas[letra_problema_resolvido-65].tempo_total_submissao += tempo_submissao;
-        equipes[posicao_equipe_selecionada].problemas[letra_problema_resolvido-65].tentativas++;
+    if (equipes[posicao_equipe_selecionada].problemas[letra].resolvido == false) {
+        //equipes[posicao_equipe_selecionada].problemas[letra_problema_resolvido-65].tempo_total_submissao += tempo_submissao; //ele soma todo o tempo, até as rejeitadas, não seguindo o fluxo do trabalho
+        equipes[posicao_equipe_selecionada].problemas[letra].tentativas++;
         if (strcmp(avaliacao_judge, "AC") == 0 || strcmp(avaliacao_judge, "PE") == 0)
-            equipes[posicao_equipe_selecionada].problemas[letra_problema_resolvido-65].resolvido = true;
+            equipes[posicao_equipe_selecionada].problemas[letra].resolvido = true;
+             equipes[posicao_equipe_selecionada].problemas[letra].tempo_total_submissao = tempo_submissao;
     }
 }
 //----------------------------------------------------
@@ -446,20 +447,15 @@ void registrar_submissao(Equipe equipes[], int quantidade) {
 
 //calcula quantos problemas foram resolvidos pela equipe. Servirá para o 1 critério de ordenação
 int calcular_resolvidos(Equipe equipe_atual){
-     //Prepara o console para execução da função
-    //Limpa a tela antes de exibir o menu
-    system("cls");
-    //Limpa o buffer antes de pedir qualquer input
-    limpa_buffer();
     int total = 0;
 
     for(int i = 0; i < MAX_PROBLEMAS; i++){
-        if(equipe_atual.problemas[i].resolvido == true)
+        if(equipe_atual.problemas[i].resolvido == true) //se o problema foi resolvido, somará +1
             total++;
     }
     return total;
 }
-
+//serve para calcular o tempo total que um problema foi resolvido e com suas penalidades se o mesmo não for aceito de primeira
 int calcular_tempo_total(Equipe equipe_atual){
     int minutos = 0;
     for(int i = 0; i < MAX_PROBLEMAS; i++){
@@ -470,10 +466,95 @@ int calcular_tempo_total(Equipe equipe_atual){
     return minutos;
 }
 
+//serve para trocar a posição das equipes pelos indices delas. funçao auxiliar da função de ordenação
+void trocar_posicao(int indices[], int pos1, int pos2){
+    int aux = indices[pos1];
+    indices[pos1] = indices[pos2];
+    indices[pos2] = aux;
+}
+
+//função para comparar se uma equipe está na posição correta de acordo com os termos estabelecidos
+bool comparar_posicao_equipes(Equipe equipes[], int equipe1, int equipe2){
+    int resolvidos1 = calcular_resolvidos(equipes[equipe1]);
+    int resolvidos2 = calcular_resolvidos(equipes[equipe2]);
+
+    //resolvidos1 tem mais do que resolvidos2
+    if(resolvidos1 > resolvidos2)
+        return true;
+    
+    if(resolvidos1 < resolvidos2)
+        return false;
+
+    //só chega aqui se os dois tiverem a mesma quantidade de resolvidos, que irá comparar se equipes1 tem menos minutos de resolução do que equipe2
+    if(calcular_tempo_total(equipes[equipe1]) < calcular_tempo_total(equipes[equipe2]))
+        return true;
+    
+    //se estiver tudo empatado, irá manter a ordem do cadastro
+    return false;
+    
+}
+
+void ordenar_equipes_placar(Equipe equipes[], int indices[], int quantidade){
+    for(int fim = quantidade - 1; fim > 0; fim--){ //determina até aonde será verificado
+        for(int pos_equipe = 0; pos_equipe < fim; pos_equipe++){ //compara os vizinho de posição
+            bool posicao = comparar_posicao_equipes(equipes, indices[pos_equipe + 1], indices[pos_equipe]); //criado para ver se as sentenças dessa função vão retornar algo
+
+            if(posicao == true) //se tiver alguma delas verdadeira, irá troca as equipes de posição
+                trocar_posicao(indices, pos_equipe + 1, pos_equipe);
+        }
+    }
+}
+
 
 //exibição do placar de quantas tentativas e quanto tempo foi resolvido o problema
-void exibir_placar(Equipe equipes[], int &quantidade) {
-        printf("Teste"); 
+void exibir_placar(Equipe equipes[], int quantidade) { 
+    int indices[MAX_EQUIPES];
+    //Prepara o console para execução da função
+    //Limpa a tela antes de exibir o menu
+    system("cls");
+    //Limpa o buffer antes de pedir qualquer input
+    limpa_buffer();
+
+    if(quantidade == 0){
+        printf("Não há equipes cadastradas!");
+        limpa_buffer();
+        return;
+    }
+
+    for(int i = 0; i < quantidade; i++)
+        indices[i] = i;
+
+    ordenar_equipes_placar(equipes, indices, quantidade);
+   
+    printf("\n==========================================================\n");
+    printf("                          Placar                           \n");
+    printf("==========================================================\n");
+
+    //Larguras para cada setor do placar
+    printf("%-4s %-20s %-4s %-6s ", "POS", "EQUIPE", "RES", "TEMPO");
+    //colocar de A a N na exibição do placar
+    for(int p = 0; p < MAX_PROBLEMAS; p++){
+        printf("%c ", 'A' + p);
+    }
+    printf("\n");
+    //POSICAO
+    for(int i = 0; i < quantidade; i++){
+        int ind = indices[i];
+        printf("%-4d %-20.20s %-4d %-6d ", i + 1, equipes[ind].nome, calcular_resolvidos(equipes[ind]), calcular_tempo_total(equipes[ind]));
+
+        for(int p = 0; p < MAX_PROBLEMAS; p++){
+            if(equipes[ind].problemas[p].resolvido == true){ //problema já resolvido
+                printf("A ");
+            }else if(equipes[ind].problemas[p].tentativas > 0){ //mais de uma submissão de um problema
+                printf("X ");
+            }else{ //se não foi feita nenhuma submissão
+                printf("- ");
+            }
+        }
+        printf("\n");
+    }
+    limpa_buffer();
+
 }
 //------------------------------------------------
 
@@ -481,8 +562,6 @@ void exibir_placar(Equipe equipes[], int &quantidade) {
 int menu(Equipe equipes[], int &quantidade_equipes) {
     
     int opcao;
-
-    
 
     //Limpa a tela antes de imprimir o menu
     system("cls");
@@ -547,31 +626,80 @@ int menu(Equipe equipes[], int &quantidade_equipes) {
 
     return opcao;
 }
-
-
 //Função usada para poder evitar cadastrar_equipes em longos testes de outras funções do menu.
-void inicializa_equipe(Equipe equipes[], int posicao, int &quantidade, char nome_equipe[], char nome_instituicao[], char integrante0[], char integrante1[], char integrante2[]) {
-    strcpy(equipes[posicao].nome, nome_equipe);
-    strcpy(equipes[posicao].instituicao, nome_instituicao);
-    strcpy(equipes[posicao].integrantes[0], integrante0);
-    strcpy(equipes[posicao].integrantes[1], integrante1);
-    strcpy(equipes[posicao].integrantes[2], integrante2);
-    nomeia_problema(equipes[posicao]);
-    quantidade++;
+
+
+
+
+//FUNÇÕES SOMENTE PARA TESTE DE CÓDIGO, SOMENTE ISSO E NADA MAIS
+//preenche o desempenho de um problema (p: 0 = A, 1 = B, ...)
+void definir_problema(Equipe equipes[], int pos, int p, int tentativas, bool resolvido, int tempo){
+    equipes[pos].problemas[p].tentativas = tentativas;
+    equipes[pos].problemas[p].resolvido = resolvido;
+    equipes[pos].problemas[p].tempo_total_submissao = tempo;
 }
 
+//cria uma equipe com dados fixos
+void criar_equipe_teste(Equipe equipes[], int pos, const char nome[], const char instituicao[]){
+    strcpy(equipes[pos].nome, nome);
+    strcpy(equipes[pos].instituicao, instituicao);
+    strcpy(equipes[pos].integrantes[0], "Ana Souza");
+    strcpy(equipes[pos].integrantes[1], "Bruno Lima");
+    strcpy(equipes[pos].integrantes[2], "Carla Dias");
+    nomeia_problema(equipes[pos]);
+}
 
+//devolve quantas equipes foram criadas
+int preencher_teste(Equipe equipes[]){
+    //0) zeta: A aceito aos 20 (1 tentativa), B aceito aos 50 (3 tentativas), C so rejeitado
+    criar_equipe_teste(equipes, 0, "zeta", "UNIRIO");
+    definir_problema(equipes, 0, 0, 1, true, 20);
+    definir_problema(equipes, 0, 1, 3, true, 50);
+    definir_problema(equipes, 0, 2, 4, false, 0);
+
+    //1) alfa: A aos 30 e B aos 40, os dois de primeira
+    criar_equipe_teste(equipes, 1, "alfa", "UNIRIO");
+    definir_problema(equipes, 1, 0, 1, true, 30);
+    definir_problema(equipes, 1, 1, 1, true, 40);
+
+    //2) beta: A aos 10
+    criar_equipe_teste(equipes, 2, "beta", "UFRJ");
+    definir_problema(equipes, 2, 0, 1, true, 10);
+
+    //3) gama: A aos 10 (empate total com beta)
+    criar_equipe_teste(equipes, 3, "gama", "UFRJ");
+    definir_problema(equipes, 3, 0, 1, true, 10);
+
+    //4) delta: nenhuma submissao
+    criar_equipe_teste(equipes, 4, "delta", "USP");
+
+    //5) omega: os 14 problemas aceitos aos 10 min, de primeira
+    criar_equipe_teste(equipes, 5, "omega", "USP");
+    for(int p = 0; p < MAX_PROBLEMAS; p++)
+        definir_problema(equipes, 5, p, 1, true, 10);
+
+    //6) sigma: so uma submissao rejeitada no D
+    criar_equipe_teste(equipes, 6, "sigma", "UNIRIO");
+    definir_problema(equipes, 6, 3, 2, false, 0);
+
+    //7) kappa: A aos 5 (3 tentativas) e E aos 100 (2 tentativas)
+    criar_equipe_teste(equipes, 7, "kappa", "UFRJ");
+    definir_problema(equipes, 7, 0, 3, true, 5);
+    definir_problema(equipes, 7, 4, 2, true, 100);
+
+    return 8;
+}
+//--------------------------------------------------
 //Declaração da main
-int main() {
+int main(){
     //Declara a variável(struct) equipes, do tipo equipe.
     Equipe equipes[MAX_EQUIPES];
 
     // variável para ser um contador de quantas equipes foram cadastradas até o momento de execução do código
     int quantidade_equipes = 0;
 
-    //Não precisar ficar adicionando equipes sempre que for testar o código.
-    inicializa_equipe(equipes, 0, quantidade_equipes, "Overstacked", "UNIRIO", "Felipe Maia", "Marcos Brasil", "Santiago Nunes");
-
+      //Não precisar ficar adicionando equipes sempre que for testar o código.
+    quantidade_equipes = preencher_teste(equipes);
     //Declara variável continua e atribui 1 pra garantir que o menu será impresso, futuramente ela armazenará
     //a opção do usuário no menu.
     int continua = 1;
